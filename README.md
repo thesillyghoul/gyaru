@@ -1,5 +1,5 @@
 ## gyaru
-A small abstraction layer for common local development commands.
+Simple wrapper for everyday local dev commands.
 
 ### Setup
 1. Configure Commands
@@ -17,12 +17,18 @@ sudo cp main.sh /usr/local/bin/gyaru
 gyaru <command> [options] <project> [arguments]
 ```
 
-| Command | Description                 |
-|---------|-----------------------------|
-| `build` | Build an existing project   |
-| `clone` | Clone a Git repository      |
-| `code`  | Open a project in Neovim    |
-| `init`  | Initialize a Git repository |
-| `new`   | Scaffold a new project      |
-| `run`   | Run the dev environment     |
-| `sync`  | Synchronize dependencies    |
+| Command  | Description                 |
+| -------- | --------------------------- |
+| `build`  | Build an existing project   |
+| `clone`  | Clone a git repository      |
+| `code`   | Open a project in neovim    |
+| `commit` | Stage and commit changes    |
+| `help`   | Show available commands     |
+| `init`   | Initialize a git repository |
+| `list`   | List managed projects       |
+| `new`    | Scaffold a new project      |
+| `rm`     | Remove a project            |
+| `run`    | Run the dev environment     |
+| `status` | Show project status         |
+| `sync`   | Synchronize dependencies    |
+| `test`   | Run tests on a project      |
