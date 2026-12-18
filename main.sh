@@ -87,9 +87,7 @@ clone)
 
 code)
   if [[ -f $arg ]]; then
-    dir="${arg%/*}"
-    [[ $dir == "$arg" ]] && dir="."
-    cd -- "$dir" && exec nvim "${arg##*/}"
+    cd -- "${arg%%/*}" && exec nvim "${arg#*/}"
   else
     exec nvim
   fi
