@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 fatal() { echo -e "\e[31mgyaru: error: ${1:-}\e[0m" && exit 1; }
+scope() { [[ "${1:-}" == /* ]] || [[ "${1:-}" == .* ]]; }
 
 cmd="${1:-}"
 vcl="^(build|clone|code|commit|help|init|list|new|rm|run|status|sync|test)$"
@@ -25,13 +26,13 @@ done
 shift $((OPTIND - 1))
 
 arg="${1:-}"
-base=$(realpath -m "$HOME/Projects")
+base="$HOME/Projects"
 
 if [[ $cmd =~ ^(help|list)$ ]]; then
   [[ -n $arg ]] && fatal "invalid option: $arg"
 else
   [[ -z $arg ]] && fatal "project not specified"
-  [[ $(realpath -m "$base/$arg") == "$base/"* ]] || fatal "invalid target: $arg"
+  scope "$arg" && fatal "invalid target: $arg"
 fi
 
 shift
@@ -39,9 +40,9 @@ cd -- "$base"
 
 if [[ -d $arg ]]; then
   [[ $cmd == new ]] && fatal "duplicate project found: $arg"
-  [[ ! $cmd =~ ^(clone|help|rm) ]] && cd -- "$arg"
-elif [[ -f $arg && $cmd != code ]]; then
-  fatal "invalid target: $arg"
+  [[ ! $cmd =~ ^(clone|rm) ]] && cd -- "$arg"
+elif [[ -f $arg ]]; then
+  [[ $cmd != code ]] && fatal "invalid target: $arg"
 elif [[ ! $cmd =~ ^(clone|help|new|list)$ ]]; then
   fatal "project not found: $arg"
 fi
@@ -78,7 +79,7 @@ build)
 
 clone)
   dest="${1:-$arg}"
-  [[ -d $dest ]] && fatal "invalid destination: $dest"
+  { [[ -d "$dest" ]] || scope "$dest"; } && fatal "invalid destination: $dest"
   git clone --filter=blob:none "$repo" "$dest" && {
     cd -- "$dest" && git config user.email "$mail"
   }
@@ -175,7 +176,7 @@ status)
   echo -e "\e[33msize\tname\e[0m"
   du -sh -- * .[!.]* 2>/dev/null | sort -rh
   [[ $opt == v ]] && {
-    ((gwt)) && git diff --ignore-all-spaces
+    ((gwt)) && git diff --ignore-all-space HEAD
     if [[ -f Makefile ]]; then
       make status arg="$*"
     fi
